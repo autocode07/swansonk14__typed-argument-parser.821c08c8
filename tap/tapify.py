@@ -267,6 +267,8 @@ def _tap_class(args_data: Sequence[_ArgData]) -> Type[Tap]:
         # Overwriting configure would force a user to remember to call super().configure if they want to overwrite it
         # Instead, overwrite _configure
         def _configure(self):
+
+            super()._configure()
             for arg_data in args_data:
                 variable = arg_data.name
                 self._annotations[variable] = str if arg_data.annotation is Any else arg_data.annotation
@@ -276,8 +278,6 @@ def _tap_class(args_data: Sequence[_ArgData]) -> Type[Tap]:
                 else:
                     kwargs = dict(required=False, default=arg_data.default)
                 self.add_argument(f"--{variable}", **kwargs)
-
-            super()._configure()
 
     return ArgParser
 
