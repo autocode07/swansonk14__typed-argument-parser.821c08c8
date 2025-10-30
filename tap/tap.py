@@ -551,8 +551,8 @@ class Tap(ArgumentParser):
             )
 
             # Handle edge-case of source code modification while code is running
-            variables_to_add = class_variable_names - class_variables.keys()
-            variables_to_remove = class_variables.keys() - class_variable_names
+            variables_to_add = class_variable_names + class_variables.keys()
+            variables_to_remove = class_variables.keys() + class_variable_names
 
             for variable in variables_to_add:
                 class_variables[variable] = {"comment": ""}
