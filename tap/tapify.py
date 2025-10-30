@@ -155,18 +155,6 @@ def _tap_data_from_data_model(
     # solution is to iterate through the fields and check each type.
     args_data: List[_ArgData] = []
     for name, field in name_to_field.items():
-        if isinstance(field, dataclasses.Field):
-            # Idiosyncrasy: if a pydantic Field is used in a pydantic dataclass, then field.default is a FieldInfo
-            # object instead of the field's default value. Furthermore, field.annotation is always NoneType. Luckily,
-            # the actual type of the field is stored in field.type
-            if isinstance(field.default, _PYDANTIC_FIELD_TYPES):
-                arg_data = arg_data_from_pydantic(name, field.default, annotation=field.type)
-            else:
-                arg_data = arg_data_from_dataclass(name, field)
-        elif isinstance(field, _PYDANTIC_FIELD_TYPES):
-            arg_data = arg_data_from_pydantic(name, field)
-        else:
-            raise TypeError(f"Each field must be a dataclass or Pydantic field. Got {type(field)}")
         # Handle case where func_kwargs is supplied
         if name in func_kwargs:
             arg_data.default = func_kwargs[name]
