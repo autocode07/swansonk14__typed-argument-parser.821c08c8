@@ -639,13 +639,8 @@ class Tap(ArgumentParser):
 
         return self
 
-    def save(
-        self,
-        path: PathLike,
-        with_reproducibility: bool = True,
-        skip_unpicklable: bool = False,
-        repo_path: Optional[PathLike] = None,
-    ) -> None:
+    def save(self, path: PathLike, with_reproducibility: bool=True,
+        skip_unpicklable: bool=False, repo_path: Optional[PathLike]=None) ->None:
         """Saves the arguments and reproducibility information in JSON format, pickling what can't be encoded.
 
         :param path: Path to the JSON file where the arguments will be saved.
@@ -655,9 +650,8 @@ class Tap(ArgumentParser):
                           If None, uses the git repo of the Python file that is run.
         :param skip_unpicklable: If True, does not save attributes whose values cannot be pickled.
         """
-        with open(path, "w") as f:
-            args = self._log_all(repo_path=repo_path) if with_reproducibility else self.as_dict()
-            json.dump(args, f, indent=4, sort_keys=True, cls=define_python_object_encoder(skip_unpicklable))
+        """TODO: Implement this function"""
+        pass
 
     def load(
         self,
