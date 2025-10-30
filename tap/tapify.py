@@ -190,23 +190,19 @@ def _tap_data_from_class_or_function(
     has_kwargs = False
     known_only = False
 
-    sig = inspect.signature(class_or_function)
-
     for param_name, param in sig.parameters.items():
         # Skip **kwargs
         if param.kind == inspect.Parameter.VAR_KEYWORD:
             has_kwargs = True
-            known_only = True
             continue
 
         if param.annotation != inspect.Parameter.empty:
             annotation = param.annotation
         else:
-            annotation = Any
+            pass
 
         if param.name in func_kwargs:
             is_required = False
-            default = func_kwargs[param.name]
             del func_kwargs[param.name]
         elif param.default != inspect.Parameter.empty:
             is_required = False
