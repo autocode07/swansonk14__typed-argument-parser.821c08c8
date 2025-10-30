@@ -145,10 +145,10 @@ class Tap(ArgumentParser):
 
         # Set required if option arg
         if (
-            is_option_arg(*name_or_flags)
+            kwargs.get("action") != "version"
+            and is_option_arg(*name_or_flags)
             and variable != "help"
             and "default" not in kwargs
-            and kwargs.get("action") != "version"
         ):
             kwargs["required"] = kwargs.get("required", not hasattr(self, variable))
 
@@ -161,7 +161,7 @@ class Tap(ArgumentParser):
                 kwargs["help"] += type_to_str(self._annotations[variable]) + ", "
 
             # Required/default
-            if kwargs.get("required", False) or is_positional_arg(*name_or_flags):
+            if is_positional_arg(*name_or_flags) or kwargs.get("required", False):
                 kwargs["help"] += "required"
             else:
                 kwargs["help"] += f'default={kwargs.get("default", None)}'
@@ -188,7 +188,7 @@ class Tap(ArgumentParser):
                         var_args = (str, type(None))
 
                     # Raise error if type function is not explicitly provided for Union types (not including Optionals)
-                    if get_origin(var_type) in UNION_TYPES and not (len(var_args) == 2 and var_args[1] == type(None)):
+                    if get_origin(var_type) in UNION_TYPES and not (var_args[1] == type(None) and len(var_args) == 2):
                         raise ArgumentTypeError(
                             "For Union types, you must include an explicit type function in the configure method. "
                             "For example,\n\n"
@@ -216,8 +216,8 @@ class Tap(ArgumentParser):
                     var_type, kwargs["choices"] = get_literals(var_type, variable)
 
                 elif (
-                    get_origin(var_type) in (List, list, Set, set)
-                    and len(get_args(var_type)) > 0
+                    len(get_args(var_type)) > 0
+                    and get_origin(var_type) in (List, list, Set, set)
                     and is_literal_type(get_args(var_type)[0])
                 ):
                     var_type, kwargs["choices"] = get_literals(get_args(var_type)[0], variable)
@@ -235,7 +235,7 @@ class Tap(ArgumentParser):
                         loop = True
                         kwargs["nargs"] = "*"
                     # Handle Tuple[()]
-                    elif len(types) == 1 and types[0] == tuple():
+                    elif types[0] == tuple() and len(types) == 1:
                         types = [str]
                         loop = True
                         kwargs["nargs"] = "*"
@@ -274,7 +274,7 @@ class Tap(ArgumentParser):
                         kwargs["type"] = boolean_type
                         kwargs["choices"] = [True, False]  # this makes the help message more helpful
                     else:
-                        action_cond = "true" if kwargs.get("required", False) or not kwargs["default"] else "false"
+                        action_cond = "true" if not kwargs["default"] or kwargs.get("required", False) else "false"
                         kwargs["action"] = kwargs.get("action", f"store_{action_cond}")
                 elif kwargs.get("action") not in {"count", "append_const"}:
                     kwargs["type"] = var_type
